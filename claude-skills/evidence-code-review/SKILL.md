@@ -56,7 +56,7 @@ Ohne Ziel lässt sich nur Stil prüfen, keine Korrektheit. Zuerst verstehen, was
 
    Widersprechen sich Beschreibung, Kommentare und Schaubilder, gilt der neueste Stand. Der Widerspruch gehört als Hinweis in den Kontext des Berichts. Weicht der Code von einem Schaubild ab, ist das ein Kandidat der Kategorie Architektur oder Korrektheit.
 2. **MR-Beschreibung.** GitLab: `glab mr view <nr>` oder `glab mr view` für den aktuellen Branch. GitHub: `gh pr view`. Ist kein CLI eingerichtet, weitermachen und im Bericht vermerken, dass die Beschreibung fehlte.
-3. **Projektdoku.** README, CLAUDE.md, AGENTS.md, CONTRIBUTING.md, CODING_STANDARDS.md (wenn vorhanden, immer), `docs/` und ADRs (Architecture Decision Records), soweit sie den geänderten Bereich betreffen.
+3. **Projektdoku.** README, CLAUDE.md, AGENTS.md, CONTRIBUTING.md, CODING_STANDARDS.md (wenn vorhanden, immer, auch aus einem übergeordneten Projektordner oder von dort, wohin eine CLAUDE.md oder AGENTS.md verweist), `docs/` und ADRs (Architecture Decision Records), soweit sie den geänderten Bereich betreffen.
 4. **Umfang.** `git fetch` ist erlaubt, es ändert nur Remote-Referenzen. Ist der Feature-Branch schon in einen anderen Branch gemergt (etwa `test`), als Basis den Abzweigpunkt nehmen (`git merge-base`), damit genau die Commits der Story im Diff stehen, und das im Kontext des Berichts vermerken. Dann:
    ```bash
    git diff <basis>...HEAD --stat
@@ -141,7 +141,7 @@ Fertig, wenn alle vier Ebenen durchlaufen sind.
 |---|---|---|
 | 🔴 | Sicherheit | Secrets im Code? Sensible Daten in Logs? Eingaben validiert? |
 | 🔴 | Korrektheit | Tut der Code, was er soll? Randfälle, `null`, Fehlerpfade, Nebenläufigkeit? |
-| 🟠 | Tests | Ist die neue Logik getestet? Würden die Tests einen Fehler finden? |
+| 🟠 | Tests | Ist die neue Logik getestet? Würden die Tests einen Fehler finden? Testcode wie Produktivcode lesen: Hängt der Zustand am Lifecycle des Testframeworks (Instanzfelder ohne `@BeforeEach`)? Passen Mock-Matcher zum echten Argument, auch bei `null`? Beschreibt der Testname genau den geprüften Fall? |
 | 🟠 | Architektur | Passt es zum bestehenden Design? Widerspricht es der Doku? |
 | 🟡 | Wartbarkeit | Toter Code, Hardcoding, Duplikate, lange Methoden, lange Parameterlisten, Feature-Neid (Methode arbeitet vor allem mit Daten einer fremden Klasse), Datenklumpen (immer dieselben Werte zusammen übergeben), primitive Typen statt kleiner Werttypen, Schrotflinten-Änderung (eine Änderung zwingt zu Edits an vielen Stellen), Reinvented Wheel (selbst gebauter Code, den eine schon eingebundene Bibliothek oder die Standardbibliothek abdeckt, auch im Testcode, Build-Datei prüfen, bei Befunden wie „Schreibweise X wird nicht erkannt“ nach einem eigenen Parser als Ursache suchen). Erkennungszeichen und Zielform: `../../shared/code-smells.md`. Code Smells sind Urteile, höchstens [Sollte], meist [Nit] oder [Frage], immer mit konkretem Umbauvorschlag |
 | ⚪ | Stil | Tippfehler, Formatierung, Methodennamen. Tippfehler und Formatierung sollte ein Linter übernehmen, kein Mensch |
