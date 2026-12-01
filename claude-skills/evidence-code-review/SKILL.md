@@ -56,7 +56,7 @@ Ohne Ziel lässt sich nur Stil prüfen, keine Korrektheit. Zuerst verstehen, was
 
    Widersprechen sich Beschreibung, Kommentare und Schaubilder, gilt der neueste Stand. Der Widerspruch gehört als Hinweis in den Kontext des Berichts. Weicht der Code von einem Schaubild ab, ist das ein Kandidat der Kategorie Architektur oder Korrektheit.
 2. **MR-Beschreibung.** GitLab: `glab mr view <nr>` oder `glab mr view` für den aktuellen Branch. GitHub: `gh pr view`. Ist kein CLI eingerichtet, weitermachen und im Bericht vermerken, dass die Beschreibung fehlte.
-3. **Projektdoku.** README, CLAUDE.md, AGENTS.md, CONTRIBUTING.md, CODING_STANDARDS.md (wenn vorhanden, immer), `docs/` und ADRs (Architecture Decision Records), soweit sie den geänderten Bereich betreffen.
+3. **Projektdoku.** README, CLAUDE.md, AGENTS.md, CONTRIBUTING.md, CODING_STANDARDS.md (wenn vorhanden, immer, auch aus einem übergeordneten Projektordner oder von dort, wohin eine CLAUDE.md oder AGENTS.md verweist), `docs/` und ADRs (Architecture Decision Records), soweit sie den geänderten Bereich betreffen.
 4. **Umfang.** `git fetch` ist erlaubt, es ändert nur Remote-Referenzen. Ist der Feature-Branch schon in einen anderen Branch gemergt (etwa `test`), als Basis den Abzweigpunkt nehmen (`git merge-base`), damit genau die Commits der Story im Diff stehen, und das im Kontext des Berichts vermerken. Dann:
    ```bash
    git diff <basis>...HEAD --stat

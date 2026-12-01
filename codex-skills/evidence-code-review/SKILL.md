@@ -30,7 +30,7 @@ Fehlt nur eine unwesentliche Angabe, verwende die genannten Defaults und nenne s
 
 1. Ermittle das Ziel der Änderung aus Ticket, Beschreibung des Pull Requests oder Merge Requests, Commit-Nachrichten und Projektdokumentation.
 2. Lies bei verfügbarem Jira- oder Atlassian-Zugriff Beschreibung, Akzeptanzkriterien, Kommentare, Anhänge und relevante Verlinkungen. Fehlt der Zugriff, dokumentiere diese Grenze und arbeite mit lokalen Quellen weiter.
-3. Lies `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `CODING_STANDARDS.md`, README, relevante Dateien unter `docs/` und Architecture Decision Records.
+3. Lies `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `CODING_STANDARDS.md`, README, relevante Dateien unter `docs/` und Architecture Decision Records. Suche `CODING_STANDARDS.md` auch in den übergeordneten Ordnern des Repositorys und dort, wohin eine `AGENTS.md` oder `CLAUDE.md` verweist. Sie gilt immer, wenn sie existiert.
 4. Ermittle den exakten Diff mit Merge Base. Wechsle nicht den Checkout des Nutzers. Nutze bei einem anderen Ziel einen temporären Worktree unter `/tmp` und entferne ihn anschließend wieder.
 5. Prüfe bei einem übergeordneten Arbeitsverzeichnis alle betroffenen Git-Repositories. Führe Umfang, Basis und Lauffähigkeit je Repository auf.
 

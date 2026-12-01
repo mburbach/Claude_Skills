@@ -15,7 +15,7 @@ timeout 900 codex exec -s read-only --ephemeral --skip-git-repo-check \
   -o "<scratchpad>/codex-F3.md" - < "<scratchpad>/prompt-F3.md" \
   > "<scratchpad>/codex-F3.log" 2>&1
 ```
-immer mit `run_in_background: true`. `-s read-only` ist Pflicht. `-C` zeigt auf das Repository, in dem die markierte Stelle liegt, nicht auf ein Oberverzeichnis mit mehreren Repositories. `--skip-git-repo-check` steht immer dabei. Betrifft ein Finding mehrere Repositories, nennt der Prompt alle absoluten Pfade. Lesen darf Codex im Modus `read-only` auch außerhalb von `-C`.
+immer mit `run_in_background: true`. `-s read-only` ist Pflicht. `-C` zeigt auf das Repository, in dem die markierte Stelle liegt, nicht auf ein Oberverzeichnis mit mehreren Repositories. `--skip-git-repo-check` steht immer dabei. Betrifft ein Finding mehrere Repositories, nennt der Prompt alle absoluten Pfade. Lesen darf Codex im Modus `read-only` auch außerhalb von `-C`. Stützt sich ein Finding auf `CODING_STANDARDS.md`, nennt der Prompt deren absoluten Pfad, denn sie kann außerhalb des Repositorys liegen.
 
 **Erfolg nicht am Exit-Code ablesen.** Codex beendet sich auch bei Fehlern wie einem fehlenden Git-Verzeichnis mit Exit-Code 0. Ein Lauf gilt nur als erfolgreich, wenn die `-o`-Datei existiert und eine Zeile `URTEIL:` enthält. Sonst die `.log`-Datei lesen, die Ursache beheben und einmal neu starten. Scheitert auch der zweite Lauf, prüft Sonnet dieses Finding.
 
