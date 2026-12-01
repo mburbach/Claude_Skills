@@ -141,7 +141,7 @@ Fertig, wenn alle vier Ebenen durchlaufen sind.
 |---|---|---|
 | 🔴 | Sicherheit | Secrets im Code? Sensible Daten in Logs? Eingaben validiert? |
 | 🔴 | Korrektheit | Tut der Code, was er soll? Randfälle, `null`, Fehlerpfade, Nebenläufigkeit? |
-| 🟠 | Tests | Ist die neue Logik getestet? Würden die Tests einen Fehler finden? |
+| 🟠 | Tests | Ist die neue Logik getestet? Würden die Tests einen Fehler finden? Testcode wie Produktivcode lesen: Hängt der Zustand am Lifecycle des Testframeworks (Instanzfelder ohne `@BeforeEach`)? Passen Mock-Matcher zum echten Argument, auch bei `null`? Beschreibt der Testname genau den geprüften Fall? |
 | 🟠 | Architektur | Passt es zum bestehenden Design? Widerspricht es der Doku? |
 | 🟡 | Wartbarkeit | Toter Code, Hardcoding, Duplikate, lange Methoden, lange Parameterlisten, Feature-Neid (Methode arbeitet vor allem mit Daten einer fremden Klasse), Datenklumpen (immer dieselben Werte zusammen übergeben), primitive Typen statt kleiner Werttypen, Schrotflinten-Änderung (eine Änderung zwingt zu Edits an vielen Stellen), Reinvented Wheel (selbst gebauter Code, den eine schon eingebundene Bibliothek oder die Standardbibliothek abdeckt, auch im Testcode, Build-Datei prüfen, bei Befunden wie „Schreibweise X wird nicht erkannt“ nach einem eigenen Parser als Ursache suchen). Erkennungszeichen und Zielform: `../../shared/code-smells.md`. Code Smells sind Urteile, höchstens [Sollte], meist [Nit] oder [Frage], immer mit konkretem Umbauvorschlag |
 | ⚪ | Stil | Tippfehler, Formatierung, Methodennamen. Tippfehler und Formatierung sollte ein Linter übernehmen, kein Mensch |
