@@ -13,7 +13,7 @@ Katalog für die Analyse in `refactoring-legacy` und für die Prüfzeile Wartbar
 | Long Parameter List | Mehr als vier Parameter, Flag-Parameter vom Typ `boolean`, die das Verhalten umschalten | Parameterobjekt, Flag in zwei Methoden aufteilen |
 | Duplicated Code | Gleiche oder fast gleiche Blöcke an mindestens zwei Stellen, Fehlerbehebung musste mehrfach eingebaut werden | Gemeinsame Methode oder Basisklasse herausziehen, Unterschiede als Parameter |
 | Dead Code | Keine Aufrufer (Suche über das ganze Repo und Reflection prüfen), auskommentierte Blöcke, nie gesetzte Feature-Flags | Löschen, die Versionsverwaltung bewahrt den Stand |
-| Hardcoding / Magic Numbers | Literale mit Fachbedeutung (`86400`, `"PROD"`, Webadressen, Pfade) im Code | Benannte Konstante, Konfiguration oder Enum |
+| Hardcoding / Magic Numbers | Literale mit Fachbedeutung (`86400`, `"PROD"`, Webadressen, Pfade) im Code. Auch derselbe Wert in mehreren Dateien, etwa ein Testwert in vielen Testklassen | Benannte Konstante, Konfiguration oder Enum. Gemeinsame Testwerte in einer finalen Klasse der Test-Hilfsklassen, kein Konstanten-Interface |
 | Deep Nesting | Mehr als drei verschachtelte `if` oder Schleifen, Pfeilform im Einzug | Guard Clauses mit frühem Return, innere Blöcke als Methoden |
 | Temporal Coupling | Methoden müssen in fester Reihenfolge aufgerufen werden (`init()` vor `run()`), sonst Fehler zur Laufzeit | Reihenfolge im Typsystem erzwingen, etwa Konstruktor oder Builder |
 | Hidden Dependency | Statischer Zugriff oder `new` auf Datenbank, Uhr, Dateisystem oder Singleton mitten in der Methode, Test braucht echte Infrastruktur | Abhängigkeit als Parameter oder Konstruktorargument übergeben (Seam schaffen) |

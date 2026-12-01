@@ -131,6 +131,12 @@ In dieser Reihenfolge, jeweils mit `git diff <basis>...HEAD -- <pfad>` und dem L
 3. **Kernlogik Zeile für Zeile.** Randfälle, `null`, leere Listen, Fehlerpfade, Transaktionsgrenzen, Nebenläufigkeit, Zeitzonen und Datumsgrenzen.
 4. **Tests.** Decken sie die neue Logik ab? Würden sie einen Fehler finden? Ein Test, der nur prüft, dass keine Exception fliegt, deckt fachlich nichts ab. Probe: Schlägt ein Test fehl, wenn man die zentrale Bedingung umdreht?
 
+**Doppelte Literale und Versionen per Skript.** Vor dem Lesen je Repository einmal ausführen:
+```bash
+git diff <basis>...HEAD | python3 <skill-dir>/../../shared/evidence-code-review/scripts/doppelte_literale.py --repo <repo>
+```
+Es meldet String-Literale ab 15 Zeichen, die in mindestens zwei Dateien des Diffs neu stehen (HTML-Entities aufgelöst, `&lt;img…` und `<img…` zählen gleich), und neue `<version>`-Literale in `pom.xml` statt `${…}`-Property. Jede Literalgruppe ist ein Kandidat der Kategorie Wartbarkeit, meist [Sollte], als ein Finding mit allen Stellen. Vorschlag: eine zentrale Konstante, im Testcode eine finale Klasse in den Test-Hilfsklassen (kein Konstanten-Interface). Jede pom-Version ist ein Kandidat [Nit], außer `CODING_STANDARDS.md` sagt etwas anderes. Beide laufen durch die Verifikation in Schritt 6, ein gewollt gleicher Wert (etwa ein Fachschlüssel in Test und Produktivcode) wird verworfen.
+
 Beim Lesen die Checkliste aus Schritt 4 anwenden und Kandidaten sofort mit Datei und Zeile notieren.
 
 Fertig, wenn alle vier Ebenen durchlaufen sind.
@@ -143,7 +149,7 @@ Fertig, wenn alle vier Ebenen durchlaufen sind.
 | 🔴 | Korrektheit | Tut der Code, was er soll? Randfälle, `null`, Fehlerpfade, Nebenläufigkeit? |
 | 🟠 | Tests | Ist die neue Logik getestet? Würden die Tests einen Fehler finden? Testcode wie Produktivcode lesen: Hängt der Zustand am Lifecycle des Testframeworks (Instanzfelder ohne `@BeforeEach`)? Passen Mock-Matcher zum echten Argument, auch bei `null`? Beschreibt der Testname genau den geprüften Fall? |
 | 🟠 | Architektur | Passt es zum bestehenden Design? Widerspricht es der Doku? |
-| 🟡 | Wartbarkeit | Toter Code, Hardcoding, Duplikate, lange Methoden, lange Parameterlisten, Feature-Neid (Methode arbeitet vor allem mit Daten einer fremden Klasse), Datenklumpen (immer dieselben Werte zusammen übergeben), primitive Typen statt kleiner Werttypen, Schrotflinten-Änderung (eine Änderung zwingt zu Edits an vielen Stellen), Reinvented Wheel (selbst gebauter Code, den eine schon eingebundene Bibliothek oder die Standardbibliothek abdeckt, auch im Testcode, Build-Datei prüfen, bei Befunden wie „Schreibweise X wird nicht erkannt“ nach einem eigenen Parser als Ursache suchen). Erkennungszeichen und Zielform: `../../shared/code-smells.md`. Code Smells sind Urteile, höchstens [Sollte], meist [Nit] oder [Frage], immer mit konkretem Umbauvorschlag |
+| 🟡 | Wartbarkeit | Toter Code, Hardcoding, Duplikate (auch gleiche Literale über Dateien, Skript aus Schritt 3), lange Methoden, lange Parameterlisten, Feature-Neid (Methode arbeitet vor allem mit Daten einer fremden Klasse), Datenklumpen (immer dieselben Werte zusammen übergeben), primitive Typen statt kleiner Werttypen, Schrotflinten-Änderung (eine Änderung zwingt zu Edits an vielen Stellen), Reinvented Wheel (selbst gebauter Code, den eine schon eingebundene Bibliothek oder die Standardbibliothek abdeckt, auch im Testcode, Build-Datei prüfen, bei Befunden wie „Schreibweise X wird nicht erkannt“ nach einem eigenen Parser als Ursache suchen). Erkennungszeichen und Zielform: `../../shared/code-smells.md`. Code Smells sind Urteile, höchstens [Sollte], meist [Nit] oder [Frage], immer mit konkretem Umbauvorschlag |
 | ⚪ | Stil | Tippfehler, Formatierung, Methodennamen. Tippfehler und Formatierung sollte ein Linter übernehmen, kein Mensch |
 
 Stil-Findings nur bündeln und knapp halten. Gleichartige Kleinigkeiten werden ein einziges [Nit] mit allen Fundstellen.
