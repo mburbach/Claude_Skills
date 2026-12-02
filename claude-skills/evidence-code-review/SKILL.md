@@ -93,6 +93,8 @@ Lange Läufe mit `run_in_background` starten und währenddessen mit Schritt 3 we
 
 **Java- und Laufzeitversionen abgleichen.** `java.version`, `maven.compiler.source/target/release`, die Konfiguration des Compiler-Plugins, das Basis-Image im `Dockerfile` und die JDK-Version in der CI müssen zusammenpassen, auch zwischen den Repositories einer Story. Eine neue Abweichung im Diff ist ein Kandidat, meist als [Frage] zur tatsächlichen Laufzeit in Produktion.
 
+**API-Stufe und Warnungen.** Setzt ein Modul nur `source`/`target` unter der JDK-Version des Builds, prüft Maven die API nicht. Der Build ist grün, die IDE mit der Sprachstufe des Moduls scheitert. Neue Aufrufe von APIs über der Stufe (etwa `List.of` in einem Java-8-Modul) sind dann [Blocker], fehlendes `maven.compiler.release` ein Kandidat [Sollte]. Die geänderten Module zusätzlich mit `-Xlint:unchecked,rawtypes` übersetzen (Maven: `-Dmaven.compiler.showWarnings=true -Dmaven.compiler.compilerArgument=-Xlint:unchecked,rawtypes`). Jede neue Warnung in einer Datei des Diffs ist ein Kandidat [Nit], Warnungen im Altbestand nicht.
+
 **Ergebnis einordnen:**
 
 - `lauffaehig`: Build und Tests grün.
