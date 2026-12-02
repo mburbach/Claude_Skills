@@ -17,10 +17,10 @@ Ist kein Jira-Connector verfügbar, erstelle und prüfe den Entwurf trotzdem. Be
 
 1. Ermittle Jira-Site, Projekt, Board, Sprache und Teamkonventionen aus Auftrag und Sitzung. Frage nur nach Angaben, die für den konkreten Vorgang fehlen.
 2. Recherchiere bei verfügbarem Lesezugriff nach Dubletten, passendem Epic oder Parent, den tatsächlichen Vorgangstypen und den verfügbaren Linktypen. Nimm nicht an, dass ein Subtask überall `Sub-Task` heißt.
-3. Entwirf die Vorgänge nach den Vorlagen unten.
+3. Entwirf die Vorgänge nach den Vorlagen unten. Stehen in `~/.config/jira/config.json` unter `projects.<KEY>.create_defaults` Pflichtfelder, übernimm sie mit Wert in den Entwurf.
 4. Prüfe Schnitt, Vollständigkeit, sinnvolle Subtasks sowie Konsistenz und Stil.
 5. Zeige Entwurf, Reviewbefunde und echte offene Entscheidungen gesammelt.
-6. Schreibe erst nach Freigabe. Lies mindestens den ersten geschriebenen Vorgang zurück und prüfe Formatierung und Felder, bevor du einen größeren Stapel fortsetzt.
+6. Schreibe erst nach Freigabe. Gib die freigegebenen `create_defaults` als zusätzliche Felder mit. Meldet Jira trotzdem ein fehlendes Pflichtfeld, frage den Wert nach und ergänze ihn nach Bestätigung in `create_defaults`. Lies mindestens den ersten geschriebenen Vorgang zurück und prüfe Formatierung und Felder, bevor du einen größeren Stapel fortsetzt.
 7. Melde Schlüssel und Links knapp zurück. Nenne Abweichungen oder Teilerfolge offen.
 
 ## Schreibstil
