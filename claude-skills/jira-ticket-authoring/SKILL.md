@@ -31,6 +31,7 @@ Done when site, project key and board are known.
 Done when duplicates were searched, the parent is named (or it is stated that no Epic fits) and the type names are verified.
 
 **3. Draft, don't create.** Write out every issue as a normal chat message, not a tool call: summary, issue type, parent/epic, labels, the full description using the template below, and the proposed issue links.
+If `~/.config/jira/config.json` has `projects.<KEY>.create_defaults`, those are the project's required fields: put each with its value into the draft, so the user approves them with the rest.
 Decide the issue type first:
 - **Epic** is a durable theme or area, not a single deliverable. Only propose creating one when the work doesn't fit any existing Epic.
 - **Story** is user-facing functionality framed around a user goal. Use it when the project distinguishes Story from Task, which not all projects do.
@@ -47,7 +48,7 @@ Done when every issue to be created is written out in full.
 
 Nothing reaches the target system without a confirmation for exactly that content. This covers creating issues, editing, comments, issue links, labels and status transitions. If the user changes something after seeing the draft, show the changed items again in their final form and wait again. A change request is an instruction, not an approval of the result. When only part of the batch changed, re-show only that part and state that the rest is unchanged. If an Epic is requested and none of the existing ones fit, propose a concrete name and description and get a decision first. Don't create one silently, and don't reuse an ill-fitting one by default.
 
-**6. Create in dependency order.** Epic before its children, parent Task before its Sub-Tasks (they need an existing parent key). Set the issue links once all issues of the batch exist, following `linking.md`.
+**6. Create in dependency order.** Epic before its children, parent Task before its Sub-Tasks (they need an existing parent key). Pass the approved `create_defaults` as `additional_fields`. If Jira still answers `MISSING_REQUIRED_FIELDS`, ask the user for the value and add it to `create_defaults` once confirmed. Set the issue links once all issues of the batch exist, following `linking.md`.
 
 **7. Report back.** Map every created key to its title and role, for example a small table with key, summary, type and parent, so the user can cross-reference against the approved draft.
 
