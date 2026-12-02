@@ -44,6 +44,7 @@ Lies zuerst Builddateien, Continuous-Integration-Konfiguration, README, Containe
 - Starte länger laufende Befehle als fortsetzbare Terminalsitzung und prüfe währenddessen den Diff.
 - Eine Container-Laufzeit darf nur gestartet werden, wenn die Sitzung dies erlaubt. Kündige den Zustandswechsel an, protokolliere ihn und stelle den vorherigen Zustand wieder her.
 - Gleiche Java-, Laufzeit-, Container- und Continuous-Integration-Versionen ab.
+- Setzt ein Modul nur `source`/`target` unter der JDK-Version des Builds, prüft Maven die API nicht. Melde neue Aufrufe von APIs über der Stufe (etwa `List.of` in einem Java-8-Modul) als [Blocker], fehlendes `maven.compiler.release` als [Sollte]. Übersetze die geänderten Module mit `-Xlint:unchecked,rawtypes` (Maven: `JDK_JAVAC_OPTIONS=-Xlint:unchecked,rawtypes mvn test-compile -Dmaven.compiler.fork=true`, `-Dmaven.compiler.compilerArgument` wirkt nicht) und melde jede neue Warnung in einer Datei des Diffs als [Nit].
 - Suche im gesamten relevanten Bereich nach deaktivierten oder ausgeschlossenen Tests.
 - Prüfe für jede neue oder wesentlich geänderte Klasse, ob aussagekräftige Tests sie tatsächlich ausführen.
 
