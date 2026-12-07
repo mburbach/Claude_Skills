@@ -19,7 +19,7 @@ Ein Review nach Martins eigenem Ablauf. Das Ergebnis muss sich nachprüfen lasse
 - **Nur lesen.** Der Skill ändert keine Dateien im Repository, committet nicht und pusht nicht. Fixes nur, wenn der Nutzer das nach dem Bericht ausdrücklich will.
 - **Nichts nach außen ohne Bestätigung.** Kommentare im MR, Jira-Kommentare oder Statuswechsel erst nach Freigabe genau dieses Inhalts.
 - **Ein Finding erst nach echter Code-Lektüre.** Nie aufgrund von Dateinamen, Methodennamen oder Vermutungen.
-- **Bewusste Entscheidungen sind kein Finding.** Weicht der Code erkennbar mit Absicht von einer Best Practice ab (Kommentar, Doku, einheitlich im ganzen Projekt), ist das höchstens eine [Frage].
+- **Bewusste Entscheidungen sind kein Finding.** Ausnahme Sicherheitskandidaten, siehe Schritt 6. Weicht der Code erkennbar mit Absicht von einer Best Practice ab (Kommentar, Doku, einheitlich im ganzen Projekt), ist das höchstens eine [Frage].
 - **Den Code kritisieren, nicht die Person.** "Hier wird X nie aufgerufen, weil ..." statt "Du hast vergessen ...".
 - **Fragen statt behaupten, wenn unsicher.** Besonders bei fremdem Code und Fachlogik.
 - **Schreibstil.** Deutsch, auch in Statusmeldungen während des Laufs. Keine Gedankenstriche als Satzzeichen, keine Semikola, in **jeder** Ausgabe (Chat, Bericht, Kommentarvorschläge). Vor jeder Meldung auf `—`, `–`, ` - ` und `;` prüfen und den Satz umbauen, statt nur das Zeichen zu tauschen: "Ich starte den Socket. Das lässt sich rückgängig machen". Fachliche und technische Abkürzungen bei der ersten Nennung einmal ausschreiben, zum Beispiel "DSGVO (Datenschutz-Grundverordnung)". Gängige Kürzel wie API oder URL ausgenommen.
@@ -139,6 +139,10 @@ git diff <basis>...HEAD | python3 <skill-dir>/../../shared/evidence-code-review/
 ```
 Es meldet String-Literale ab 15 Zeichen, die in mindestens zwei Dateien des Diffs neu stehen (HTML-Entities aufgelöst, `&lt;img…` und `<img…` zählen gleich), und neue `<version>`-Literale in `pom.xml` statt `${…}`-Property. Jede Literalgruppe ist ein Kandidat der Kategorie Wartbarkeit, meist [Sollte], als ein Finding mit allen Stellen. Vorschlag: eine zentrale Konstante, im Testcode eine finale Klasse in den Test-Hilfsklassen (kein Konstanten-Interface). Jede pom-Version ist ein Kandidat [Nit], außer `CODING_STANDARDS.md` sagt etwas anderes. Beide laufen durch die Verifikation in Schritt 6, ein gewollt gleicher Wert (etwa ein Fachschlüssel in Test und Produktivcode) wird verworfen.
 
+**Auth-MR.** Führt der Diff Anmeldung oder Sessions ein, alle Endpunkte auflisten, die Nutzerinhalte annehmen oder ausliefern, auch Code aus der Basis. Treffer kommen mit dem Vermerk „außerhalb des Diffs, durch den MR wirksam“ in den Bericht, denn ein Auth-MR ändert die Bedrohungslage bestehender Endpunkte.
+
+**Offene Stellen.** `git grep -nE 'TODO|FIXME|vorerst|provisorisch' | grep <TICKET>` im ganzen Repo und dasselbe über die geänderten Dateien (`git diff <basis>...HEAD --name-only`). Jeder Treffer ist ein Kandidat.
+
 Beim Lesen die Checkliste aus Schritt 4 anwenden und Kandidaten sofort mit Datei und Zeile notieren.
 
 Fertig, wenn alle vier Ebenen durchlaufen sind.
@@ -147,9 +151,9 @@ Fertig, wenn alle vier Ebenen durchlaufen sind.
 
 | Prio | Kategorie | Frage |
 |---|---|---|
-| 🔴 | Sicherheit | Secrets im Code? Sensible Daten in Logs? Eingaben validiert? |
+| 🔴 | Sicherheit | Secrets im Code? Sensible Daten in Logs? Eingaben validiert? Berührt der Diff Anmeldung, Security-Konfiguration, Upload, Dateiauslieferung oder Header: `../../shared/evidence-code-review/security.md` lesen und abarbeiten |
 | 🔴 | Korrektheit | Tut der Code, was er soll? Randfälle, `null`, Fehlerpfade, Nebenläufigkeit? |
-| 🟠 | Tests | Ist die neue Logik getestet? Würden die Tests einen Fehler finden? Testcode wie Produktivcode lesen: Hängt der Zustand am Lifecycle des Testframeworks (Instanzfelder ohne `@BeforeEach`)? Passen Mock-Matcher zum echten Argument, auch bei `null`? Beschreibt der Testname genau den geprüften Fall? |
+| 🟠 | Tests | Ist die neue Logik getestet? Würden die Tests einen Fehler finden? Testcode wie Produktivcode lesen: Hängt der Zustand am Lifecycle des Testframeworks (Instanzfelder ohne `@BeforeEach`)? Passen Mock-Matcher zum echten Argument, auch bei `null`? Beschreibt der Testname genau den geprüften Fall? Bei Security-Diffs zusätzlich Abschnitt Tests in `security.md` |
 | 🟠 | Architektur | Passt es zum bestehenden Design? Widerspricht es der Doku? |
 | 🟡 | Wartbarkeit | Toter Code, Hardcoding, Duplikate (auch gleiche Literale über Dateien, Skript aus Schritt 3), lange Methoden, lange Parameterlisten, Feature-Neid (Methode arbeitet vor allem mit Daten einer fremden Klasse), Datenklumpen (immer dieselben Werte zusammen übergeben), primitive Typen statt kleiner Werttypen, Schrotflinten-Änderung (eine Änderung zwingt zu Edits an vielen Stellen), Reinvented Wheel (selbst gebauter Code, den eine schon eingebundene Bibliothek oder die Standardbibliothek abdeckt, auch im Testcode, Build-Datei prüfen, bei Befunden wie „Schreibweise X wird nicht erkannt“ nach einem eigenen Parser als Ursache suchen). Erkennungszeichen und Zielform: `../../shared/code-smells.md`. Code Smells sind Urteile, höchstens [Sollte], meist [Nit] oder [Frage], immer mit konkretem Umbauvorschlag |
 | ⚪ | Stil | Tippfehler, Formatierung, Methodennamen. Tippfehler und Formatierung sollte ein Linter übernehmen, kein Mensch |
@@ -178,11 +182,21 @@ args: "<stufe> <ziel>"
 
 `<stufe>` ist `medium` oder `high` aus Schritt 0. `<ziel>` ist die MR/PR-Nummer oder der Branch, damit derselbe Diff geprüft wird. Der Skill meldet seine Findings über das ReportFindings-Tool an die Oberfläche. Das ist in Ordnung, aber nicht das Ergebnis dieses Reviews. Seine Findings sind **Kandidaten** und laufen durch dieselbe Verifikation wie die eigenen.
 
+Vor dem Lesen prüfen, ob der geprüfte Commit dem HEAD des Ziels entspricht. Sonst /code-review neu starten statt die Ergebnisse zu verwerfen.
+
+Bei Security-Diffs (Auslöser wie in Schritt 4, Zeile Sicherheit) zusätzlich den eingebauten Skill `security-review` parallel als dritte Quelle starten:
+
+```
+Skill: security-review
+```
+
+Seine Treffer laufen durch dieselbe Verifikation.
+
 Kandidaten beider Quellen zusammenführen. Dubletten (gleiche Stelle, gleicher Mechanismus) zu einem Kandidaten verschmelzen und beide Quellen vermerken. Findet /code-review etwas, das der eigene Durchgang übersehen hat, die Stelle trotzdem selbst lesen, bevor der Kandidat weitergeht.
 
 Ist der Skill nicht verfügbar oder bricht ab, im Bericht vermerken und ohne ihn weitermachen.
 
-Fertig, wenn die Kandidatenliste beider Quellen ohne Dubletten steht (oder der Ausfall vermerkt ist).
+Fertig, wenn die Kandidatenliste aller Quellen (bei Security-Diffs mit `security-review`) ohne Dubletten steht und der Commit-Stand stimmt (oder der Ausfall vermerkt ist).
 
 ## Schritt 6: Jedes Finding verifizieren
 
@@ -196,7 +210,7 @@ Das ist der Kern des Skills. Für jeden Kandidaten:
    - `bestaetigt`: Code gelesen, Pfad erreichbar, Gegenprobe ohne Treffer, Szenario konkret.
    - `nachgewiesen`: wie `bestaetigt`, und zusätzlich am laufenden System reproduziert.
    - `plausibel`: Mechanismus stimmt, aber etwas bleibt offen (Laufzeitverhalten, Framework-Semantik, Daten aus Produktion).
-   - `verworfen`: Gegenprobe hat eine Absicherung gefunden. Kommt mit Grund in einem Satz in die Liste der verworfenen Kandidaten, damit der Leser sieht, was aussortiert wurde.
+   - `verworfen`: Gegenprobe hat eine Absicherung im Code gefunden, nur dann. Kommt mit Grund in einem Satz in die Liste der verworfenen Kandidaten, damit der Leser sieht, was aussortiert wurde. Ticketzuschnitt, Akzeptanzkriterien, Zusage oder Folgeticket sind keine Absicherung. Sicherheitskandidaten mit solchen Gründen bleiben als [Frage] oder [Sollte] mit „bewusst offen, Ticket X“ im Bericht.
 
 Hängt ein Finding an Laufzeitverhalten (Security-Filter, Autokonfiguration, HTTP-Status, Serialisierung), lies `live-system.md` (lokaler Nachweis, Status `nachgewiesen`).
 
@@ -222,7 +236,7 @@ Fertig, wenn jeder Kandidat einen Status hat. Der Entwurf des Berichts darf para
 
 Jedes Finding enthält:
 
-- **ID** `F1`, `F2` ... sortiert nach Schweregrad, dann Kategorie-Priorität.
+- **ID** `F1`, `F2` ... sortiert nach Schweregrad, dann Kategorie-Priorität. Über Re-Reviews hinweg eindeutig: fortlaufend weiterzählen oder Präfix je Durchgang (`R2-F3`).
 - **Titel**, ein Satz, der den Mangel benennt, nicht den Bereich. "Austrittsdatum wird bei Zeitzone UTC um einen Tag verschoben", nicht "Datumsbehandlung".
 - **Ort** `pfad/Datei.java:zeile`.
 - **Belege.** Jedes Finding braucht einen Beleg, den der Leser ohne Suche nachvollziehen kann:
@@ -250,7 +264,7 @@ Der Bericht endet mit:
 - **Gesamturteil:** `Freigeben`, `Freigeben mit Anmerkungen` oder `Überarbeiten`. Ein offener [Blocker] bedeutet immer `Überarbeiten`.
 - **Zusammenfassung** in zwei bis vier Sätzen: Was die Änderung tut, ob sie das Ziel erreicht, was vor dem Merge passieren muss.
 - **Zahlen:** Findings je Schweregrad, verworfene Kandidaten, Zweitprüfungen.
-- **Nächste Schritte.** Angebot, einzelne Findings gezielt nachprüfen zu lassen, und Angebot, die Findings als Kommentare in den MR zu übernehmen. Letzteres erst nach Freigabe des genauen Textes.
+- **Nächste Schritte.** Angebot, einzelne Findings gezielt nachprüfen zu lassen, und Angebot, die Findings als Kommentare in den MR zu übernehmen. Letzteres erst nach Freigabe des genauen Textes, Regeln in `../../shared/evidence-code-review/mr-kommentare.md` (jedes Finding ein eigener Draft Note, Deckungstabelle).
 
 ## Schritt 9: Ausgabe
 

@@ -10,7 +10,7 @@ Erstelle ein nachvollziehbares Code Review nach Martins Reviewroutine. Ein Findi
 ## Grenzen
 
 - Arbeite nur lesend. Ändere, committe und pushe nichts. Implementiere Fixes erst auf einen ausdrücklichen Folgeauftrag.
-- Veröffentliche keine Kommentare, Jira-Inhalte oder Statusänderungen ohne Freigabe des exakten Textes.
+- Veröffentliche keine Kommentare, Jira-Inhalte oder Statusänderungen ohne Freigabe des exakten Textes. Für MR-Kommentare gilt `../../shared/evidence-code-review/mr-kommentare.md` (jedes Finding ein eigener Draft Note, Deckungstabelle).
 - Kritisiere den Code, nicht die Person.
 - Antworte auf Deutsch. Verwende keine Gedankenstriche als Satzzeichen und keine Semikola. Schreibe ungebräuchliche Abkürzungen bei der ersten Verwendung aus.
 - Befolge die Berechtigungs- und Sandboxregeln der aktuellen Codex-Sitzung. Diese Skill-Datei erteilt keine zusätzlichen Rechte.
@@ -61,13 +61,15 @@ Lies nicht nur Patchzeilen, sondern bei Bedarf die vollständigen Dateien und Au
 
 Führe vor dem Lesen je Repository `git diff <basis>...HEAD | python3 ../../shared/evidence-code-review/scripts/doppelte_literale.py --repo <repo>` aus, den Skriptpfad vom Skillverzeichnis aus aufgelöst. Es meldet String-Literale ab 15 Zeichen, die in mindestens zwei Dateien des Diffs neu stehen (HTML-Entities aufgelöst), und neue `<version>`-Literale in `pom.xml` statt `${…}`-Property. Jede Literalgruppe ist ein Kandidat in Wartbarkeit, meist [Sollte], als ein Finding mit allen Stellen und dem Vorschlag einer zentralen Konstante, im Testcode einer finalen Klasse in den Test-Hilfsklassen statt eines Konstanten-Interface. Jede pom-Version ist ein Kandidat [Nit], außer `CODING_STANDARDS.md` sagt etwas anderes. Ein gewollt gleicher Wert wird in der Verifikation verworfen.
 
+Berührt der Diff Anmeldung, Security-Konfiguration, Upload, Dateiauslieferung oder Header, lies `../../shared/evidence-code-review/security.md` und arbeite die Prüfliste ab, bei Tests den Abschnitt Tests dort. Führt der Diff Anmeldung oder Sessions ein, liste alle Endpunkte auf, die Nutzerinhalte annehmen oder ausliefern, auch aus der Basis. Treffer kommen mit dem Vermerk „außerhalb des Diffs, durch den MR wirksam“ in den Bericht. Suche mit `git grep -nE 'TODO|FIXME|vorerst|provisorisch' | grep <TICKET>` im Repo und dasselbe über die geänderten Dateien, jeder Treffer ist ein Kandidat.
+
 Prüfe in dieser Priorität: Sicherheit, Korrektheit, Tests, Architektur, Wartbarkeit, Stil. Bündele gleichartige Stilprobleme. Lies Testcode wie Produktivcode: Zustand, der am Lifecycle des Testframeworks hängt (Instanzfelder ohne `@BeforeEach`), Mock-Matcher, die nicht zum echten Argument passen (auch bei `null`), und Testnamen, die einen anderen Fall beschreiben als den geprüften. Prüfe in Wartbarkeit auch Code Smells wie lange Methoden und Parameterlisten, Feature-Neid, Datenklumpen, primitive Typen statt Werttypen Schrotflinten-Änderungen und Reinvented Wheel (selbst gebauter Code, den eine schon eingebundene Bibliothek oder die Standardbibliothek abdeckt, auch im Testcode, Build-Datei prüfen, bei Befunden wie „Schreibweise X wird nicht erkannt“ nach einem eigenen Parser als Ursache suchen). Erkennungszeichen und Zielform stehen in `../../shared/code-smells.md`. Code Smells sind Urteile, höchstens [Sollte], immer mit konkretem Umbauvorschlag. Prüfe bei neuen oder umbenannten Methoden Sprach- und Projektkonvention sowie die Übereinstimmung von Name, Nebenwirkungen und Verhalten. Frameworkvorgaben und Overrides sind ausgenommen. Melde Überladungen, die an derselben Parameterposition verschiedene funktionale Interfaces erwarten (z. B. Wert- und void-Variante), als [Sollte] in Wartbarkeit, weil einzeilige Lambdas dann mehrdeutig sind. Vorschlag: Varianten verschieden benennen.
 
 ## 4. Unabhängiger zweiter Durchgang
 
 Führe nach dem eigenen ersten Durchgang einen zweiten, bewusst unabhängigen Reviewdurchgang aus. Lies die bis dahin notierten Kandidaten erst nach diesem Durchgang erneut und führe Dubletten zusammen.
 
-Nutze Subagenten oder weitere Modelle nur, wenn der Nutzer Delegation ausdrücklich verlangt oder die aktuelle Umgebung dies ausdrücklich vorsieht. Übergib dann ausschließlich Behauptung, Ort, Diff, Ziel und das neutrale Prüfschema aus [`../../shared/evidence-code-review/references/verifier-prompt.md`](../../shared/evidence-code-review/references/verifier-prompt.md). Übergib nicht die eigene Bewertung. Fehlt eine solche Möglichkeit, ist der unabhängige zweite eigene Durchgang ausreichend und wird transparent als solcher bezeichnet.
+Nutze Subagenten oder weitere Modelle nur, wenn der Nutzer Delegation ausdrücklich verlangt oder die aktuelle Umgebung dies ausdrücklich vorsieht. Übergib dann ausschließlich Behauptung, Ort, Diff, Ziel und das neutrale Prüfschema aus [`../../shared/evidence-code-review/references/verifier-prompt.md`](../../shared/evidence-code-review/references/verifier-prompt.md). Übergib nicht die eigene Bewertung. Läuft der zweite Durchgang auf einem anderen Stand, prüfe vorher, ob er dem HEAD des Ziels entspricht, und starte sonst neu. Fehlt eine solche Möglichkeit, ist der unabhängige zweite eigene Durchgang ausreichend und wird transparent als solcher bezeichnet.
 
 ## 5. Kandidaten verifizieren
 
@@ -81,7 +83,7 @@ Für jeden Kandidaten:
    - `nachgewiesen`: zusätzlich lokal am laufenden System reproduziert
    - `bestaetigt`: Pfad erreichbar, Gegenprobe ohne Widerlegung
    - `plausibel`: Mechanismus stimmt, aber eine relevante Laufzeitannahme bleibt offen
-   - `verworfen`: konkrete Absicherung gefunden
+   - `verworfen`: nur bei konkreter Absicherung im Code. Sicherheitskandidaten, die wegen Ticketzuschnitt, Akzeptanzkriterien, Zusage oder Folgeticket wegfielen, bleiben als [Frage] oder [Sollte] mit „bewusst offen, Ticket X“. „Nicht Teil der Akzeptanzkriterien“ ist kein Verwerfungsgrund. Bewusste Entscheidungen im Code gelten für Sicherheitskandidaten nicht als Verwerfungsgrund
 
 Ein lokaler Laufzeitnachweis darf keine fremden oder produktiven Systeme ansprechen und keine dauerhaften Daten hinterlassen. Beende gestartete Prozesse und dokumentiere Anfrage, Antwort und Aufräumen.
 
@@ -131,4 +133,4 @@ Für HTML:
 3. Erzeuge den Bericht mit `python3 ../../shared/evidence-code-review/scripts/build_report.py <review.json> <review.html>`, wobei der Skriptpfad vom Skillverzeichnis aus aufgelöst wird.
 4. Gib einen klickbaren Link auf die HTML-Datei aus. Die Seite funktioniert ohne Claude über Browser-Speicher. Eine synchronisierte Artifact-Datenbank steht in Codex nicht automatisch zur Verfügung.
 
-Prüfe auf Zuruf einzelne Finding-IDs erneut. IDs bleiben bei aktualisierten Berichten stabil.
+Prüfe auf Zuruf einzelne Finding-IDs erneut. IDs bleiben bei aktualisierten Berichten stabil und sind über Re-Reviews hinweg eindeutig (fortlaufend weiterzählen oder Präfix je Durchgang, etwa `R2-F3`).
