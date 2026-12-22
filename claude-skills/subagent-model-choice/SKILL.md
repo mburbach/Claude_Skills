@@ -16,7 +16,7 @@ Further files in this folder, read only when needed: `pipeline.md` (task split a
 3. **Refactoring after every slice.** Touches the same code several times. One pass at the end, after the review.
 4. **Not delegating at all.** Before making more than a few edits yourself, stop and check whether the rest should be delegated. A precise list, for example from `tsc --noUnusedLocals` or a linter, is an ideal Haiku brief.
 5. **Loading this skill too late**, only when a first Agent call comes up, after analysis and first changes. Load it as the first step, also for data and ticket work.
-6. **Opus by inheritance.** An Agent call without `model` runs on the main agent's model, usually Opus. Measured in one week: Opus subagents used more than Sonnet and Haiku together, one implementation agent ran 311 turns on Opus. Set `model` on every Agent call. Long implementation work never runs on Opus.
+6. **Opus by inheritance.** Forks always run on the main agent's model, usually Opus. Other Agent calls without `model` run there too, unless `CLAUDE_CODE_SUBAGENT_MODEL` is set (the user has it on `sonnet`, it does not cover `Explore` and `Plan`). Measured in one week before that setting: Opus subagents used more than Sonnet and Haiku together, one implementation agent ran 311 turns on Opus. Set `model` on every Agent call. Long implementation work never runs on Opus.
 7. **A fat orchestrator context.** The main agent rereads its whole context on every turn. Measured: about 76 % of all usage was the Opus main chat, at 100k to 300k tokens per turn, while subagents were barely used. Keep the own context small (see below).
 
 ## Orchestrator as default
@@ -73,6 +73,7 @@ Ask these for every delegated piece of work. The answers decide the model.
 ## Model guide
 
 **Haiku**
+- Up to 100,000 tokens of context, Haiku 5.5 costs a twentieth of Sonnet per token, above that a quarter (API prices, checked 2026-12-22). Cut Haiku pieces so they stay below.
 - `Recherche` from a fixed list of questions: find usages, list files, summarize a known file, collect versions and features.
 - `Green-Step`: tests exist and fail, make them pass without changing the tests.
 - `Mechanisch`: renames, boilerplate, the same fix in a list of places.
@@ -89,7 +90,7 @@ Ask these for every delegated piece of work. The answers decide the model.
 - Fallback after Haiku failed twice on the same piece.
 
 **Opus**
-- `Architektur`, trade-offs, `Fehlersuche`, anything where a wrong decision is expensive. Prefer doing this yourself or presenting it to the user with a recommendation. Delegate only well-bounded deep work such as an independent analysis.
+- `Architektur`, trade-offs, `Fehlersuche`, anything where a wrong decision is expensive. Prefer doing this yourself or presenting it to the user with a recommendation. Delegate only well-bounded deep work such as an independent analysis. Opus 5.6 tends to read more than a research task needs, so name the sources and when to stop.
 
 **Fable** only after asking the user, for `Zweitmeinung` and stuck `Fehlersuche`. Read `fable.md` first.
 
@@ -117,6 +118,11 @@ Ask these for every delegated piece of work. The answers decide the model.
 - **A reference example** from the codebase: "follow the structure of `XyzService`". Small models copy examples far better than they follow rules.
 - **Concrete style rules** that can be checked: method length, nesting depth, naming with one right and one wrong example, language of comments. Take them from the project prompt or CLAUDE.md.
 - **For research:** a source for every answer and the rule "write `unbelegt` instead of guessing".
+
+**For Sonnet** add two lines, because Sonnet 5.6 sometimes makes unrequested changes and leaves important points out of its report:
+
+- **Scope:** make the smallest change that fully meets the goal, propose anything beyond it in the report.
+- **Report:** name every change, every assumption, and everything that failed or was not tested.
 
 ## Parallel agents and follow-up
 

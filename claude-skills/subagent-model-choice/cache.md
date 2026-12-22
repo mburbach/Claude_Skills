@@ -6,7 +6,7 @@ While a subagent runs, the orchestrator makes no requests, and its cache ages fr
 
 ## Facts (Claude Code docs, checked 2026-10-30)
 
-- Write with 5 min lifetime costs 1.25x base input, write with 1 h costs 2x. A read costs 0.1x (0.05x on Opus 5.5 and Sonnet 5.5). Every read resets the timer.
+- Write with 5 min lifetime costs 1.25x base input, write with 1 h costs 2x. A read costs 0.1x (0.05x on Opus and Sonnet since 5.5, 0.025x on Fable since 5.1, checked 2026-12-22). Every read resets the timer.
 - Two separate settings: `promptCacheTtl` (env `CLAUDE_CODE_PROMPT_CACHE_TTL`) for the main conversation, `subagentPromptCacheTtl` (env `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL`) for subagents. Values `"5m"` or `"1h"`. `ENABLE_PROMPT_CACHING_1H=1` sets both, `FORCE_PROMPT_CACHING_5M=1` overrides everything.
 - Defaults: subscription within plan usage has 1 h for the main conversation and 5 min for subagents. API key, cloud provider, or subscription drawing on usage credits has 5 min everywhere unless set explicitly.
 - The model cannot change the lifetime of the running session. Whether a change takes effect without restart is not documented. Assume a restart.
