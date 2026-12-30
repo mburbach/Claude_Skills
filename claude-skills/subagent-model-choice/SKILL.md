@@ -17,9 +17,9 @@ The main agent reads and cuts the task, writes the briefs and, where useful, the
 - **Delegate:** once red tests exist, even for 20 to 30 lines of logic, the tests are most of the brief. For logic without tests, write the red tests first. A precise list, for example from a linter, is an ideal Haiku brief. Before making more than a few edits yourself, stop and check whether the rest should be delegated.
 - **Keep for yourself:** changes to production systems and writing back to live data. Subagents analyse and propose, you apply after the user agrees (`boundaries.md`).
 
-**Set `model` on every Agent call.** Without it the agent may inherit Opus. Forks (`/code-review`, `subagent_type: "fork"`) always run on the main agent's model, so run `/code-review` at review level `medium` unless the user asks for more. Long implementation work never runs on Opus.
+**Set `model` on every Agent call.** Without it the agent may inherit Opus. Forks (`/code-review`, `subagent_type: "fork"`) always run on the main agent's model, so run `/code-review` at review level `medium` unless the user asks for more. Long implementation work stays off Opus, with `Gestaltung mit Augenurteil` as the only exception.
 
-**Keep the own context small.** It is paid again on every turn and is by far the largest cost.
+**Keep the own context small.** It is paid again on every turn. It is the largest cost of a session, unless many long Opus subagents run, then they are.
 
 - Large reading, searching and log digging goes to `Explore` or Haiku with a short report.
 - Check results by test result, build output and `git diff --stat`, and read only the hunks that matter.
@@ -34,6 +34,7 @@ The main agent reads and cuts the task, writes the briefs and, where useful, the
    - A mistake could slip through the checks and be expensive (migrations, data changes, security, concurrency).
 3. Trade-offs such as fetch strategy, caching, API design or architecture go to Opus, or you discuss them with the user.
 4. If build, tests or a short diff check the result cheaply, try Haiku first. After two failures on the same piece, Sonnet.
+5. **Opus needs a reason.** The first line of every Opus brief is `Opus because: <reason>`. Valid reasons are a table row that names Opus, a condition from step 2 that lifts a Sonnet row, a trade-off from step 3 or a matching lesson. Without one, use the model from the table.
 
 | Task type | Model | Notes |
 |---|---|---|
@@ -47,6 +48,7 @@ The main agent reads and cuts the task, writes the briefs and, where useful, the
 | `Refactor`: behavior unchanged | Haiku | Exact places and target shape named, otherwise Sonnet |
 | `Fix`: cause known | Haiku or Sonnet | |
 | `Umsetzung`: new feature or changed behavior | Sonnet | |
+| `Gestaltung mit Augenurteil`: shape, material or light towards a target image | Opus | Only if the agent has to judge the look itself. With fixed dimensions and values it is `Umsetzung` |
 | `Fehlersuche`: cause unclear | Opus | Fable after two failed attempts and asking the user |
 | `Zweitmeinung` | Opus | Fable after asking the user |
 | `Architektur` | not delegated, or Opus | Only well-bounded work such as an independent analysis |
@@ -61,10 +63,10 @@ The main agent reads and cuts the task, writes the briefs and, where useful, the
 
 **Every brief** contains:
 
-- **Goal in one sentence** and the done criterion (tests that turn green, command that must pass, questions answered).
+- **One goal in one sentence** and its done criterion (tests that turn green, command that must pass, questions answered). Several goals, such as look and performance, become several briefs.
 - **Exact files or systems** to read and to change, and what must not be touched (tests, public interfaces).
 - **For code and tests:** libraries already in the project that fit, with their purpose ("jsoup: parse HTML and XML, escape"), and the absolute path of the project's `CODING_STANDARDS.md`, named as binding. It may live outside the repo, where a `CLAUDE.md` points.
-- **Checks the agent runs itself:** typecheck, build, affected tests, linter, fixed before reporting. Name the slow ones that stay with you: full test suites, end-to-end runs, visual comparison, anything on a live system.
+- **Checks the agent runs itself:** typecheck, build, affected tests, linter, fixed before reporting. Name the slow ones that stay with you: full test suites, end-to-end runs, visual comparison, anything on a live system. For `Gestaltung mit Augenurteil` the agent compares its own images with the target, the final look stays with you.
 - **Report format:** changed files, test result, assumptions, everything unclear, failed or not tested. No file contents or long logs, a result file for long results.
 - **Current state when handing over mid-work:** name uncommitted changes. Add: keep them, do not commit, no git commands that change state (`checkout`, `stash`, `reset`).
 - **Boundaries and abort conditions** (`boundaries.md` for live systems).
